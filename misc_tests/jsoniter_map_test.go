@@ -50,3 +50,18 @@ func Test_encode_nil_map(t *testing.T) {
 	should.NoError(err)
 	should.Equal(`null`, output)
 }
+
+func Test_invalid_null_does_not_nil_preinitialized_map(t *testing.T) {
+	should := require.New(t)
+	for _, input := range []string{"none", "nan", "nil", "notjson"} {
+		data := map[string]interface{}{}
+		err := jsoniter.Unmarshal([]byte(input), &data)
+		should.Error(err, input)
+		should.NotNil(data, input)
+		data["a"] = 1
+	}
+
+	data := map[string]interface{}{"keep": true}
+	should.NoError(jsoniter.Unmarshal([]byte("null"), &data))
+	should.Nil(data)
+}

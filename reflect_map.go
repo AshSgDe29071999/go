@@ -155,6 +155,9 @@ func (decoder *mapDecoder) Decode(ptr unsafe.Pointer, iter *Iterator) {
 	c := iter.nextToken()
 	if c == 'n' {
 		iter.skipThreeBytes('u', 'l', 'l')
+		if iter.Error != nil && iter.Error != io.EOF {
+			return
+		}
 		*(*unsafe.Pointer)(ptr) = nil
 		mapType.UnsafeSet(ptr, mapType.UnsafeNew())
 		return
